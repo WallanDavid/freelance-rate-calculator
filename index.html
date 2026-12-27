@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freelance Rate Calculator — Hourly Rate, Project Quote &amp; Product Margin</title>
+  <meta name="description" content="Free interactive calculators for freelancers and solo founders: find your real hourly rate, build project quotes with tax reserve, and price products with true margin." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --surface-2: #faf9f6;
+      --ink: #18181b;
+      --muted: #63636a;
+      --line: #e5e4df;
+      --line-strong: #d4d2cb;
+      --accent: #14532d;
+      --accent-soft: #eef5f0;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --neutral-bar: #d4d4d8;
+      --radius: 12px;
+      --mono: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; line-height: 1.5; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: 980px; margin: 0 auto; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.98rem; letter-spacing: -0.02em; }
+    .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 0.8rem; font-family: var(--mono); }
+    .meta-tag { font-size: 0.78rem; color: var(--muted); }
+    .container { max-width: 980px; margin: 0 auto; padding: 36px 20px 64px; }
+    .hero { max-width: 650px; margin-bottom: 28px; }
+    h1 { font-size: clamp(1.65rem, 3.2vw, 2.25rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 10px; }
+    .lead { font-size: 1rem; color: var(--muted); margin: 0; }
+    .nav-tabs { display: inline-flex; gap: 4px; background: #eceae4; padding: 4px; border-radius: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+    .tab-btn { border: 0; background: transparent; color: var(--muted); font-family: var(--sans); font-weight: 500; font-size: 0.88rem; padding: 8px 16px; border-radius: 7px; cursor: pointer; transition: background .15s, color .15s; }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .panel { display: none; }
+    .panel.active { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; align-items: start; }
+    @media (max-width: 780px) { .panel.active { grid-template-columns: 1fr; } }
+    .card, .summary-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+    .card-title { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 18px; }
+    .field { margin-bottom: 18px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 8px; }
+    .field label { font-size: 0.87rem; font-weight: 500; }
+    .num-wrap { display: flex; align-items: center; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface-2); padding: 0 10px; width: 132px; }
+    .num-wrap:focus-within { border-color: var(--accent); background: #fff; }
+    .num-prefix, .num-suffix { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); user-select: none; }
+    .num-wrap input { width: 100%; border: 0; background: transparent; padding: 7px 4px; font-family: var(--mono); font-size: 0.9rem; font-weight: 500; color: var(--ink); text-align: right; outline: none; font-variant-numeric: tabular-nums; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: var(--line); border-radius: 99px; outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+    input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
+    .verdict { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px; flex-wrap: wrap; }
+    .verdict-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .verdict-big { font-size: 1.95rem; font-weight: 700; letter-spacing: -0.03em; font-family: var(--mono); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .pill { display: inline-flex; align-items: center; font-size: 0.75rem; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+    .bar-row { margin-bottom: 12px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 5px; }
+    .bar-meta strong { font-family: var(--mono); font-weight: 500; }
+    .bar-track { height: 10px; background: #efede8; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width .25s ease; }
+    .bar-fill.muted { background: var(--neutral-bar); }
+    .stacked { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: #efede8; margin: 10px 0 14px; }
+    .seg-cost { background: #a1a1aa; transition: width .25s ease; }
+    .seg-fee { background: #d97706; transition: width .25s ease; }
+    .seg-profit { background: var(--accent); transition: width .25s ease; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .kv-list { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+    .kv { display: flex; justify-content: space-between; font-size: 0.86rem; padding: 6px 0; }
+    .kv span { color: var(--muted); }
+    .kv strong { font-family: var(--mono); font-weight: 500; }
+    .copy-btn { margin-top: 14px; width: 100%; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink); font-family: var(--sans); font-size: 0.84rem; font-weight: 500; padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+    .copy-btn:hover { background: #efede8; }
+    .footnote { font-size: 0.78rem; color: var(--muted); margin-top: 12px; }
+    .resources { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
+    .resources-head { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 14px; }
+    .res-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .res-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, transform .15s; }
+    .res-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .res-top { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); font-family: var(--mono); }
+    .res-card h3 { margin: 0; font-size: 0.96rem; font-weight: 600; }
+    .res-card p { margin: 0; font-size: 0.83rem; color: var(--muted); }
+    footer { margin-top: 40px; font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark">$</span><span>Freelance Rate Calculator</span></div>
+      <div class="meta-tag">Free browser tool • No signup</div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="hero">
+      <h1>Price your work for what you actually take home.</h1>
+      <p class="lead">Work backwards from your net income goal, factor in taxes and unbilled hours, and copy a clean quote summary in one click.</p>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="showTab('hourly', this)">Hourly Rate</button>
+      <button class="tab-btn" onclick="showTab('quote', this)">Project Quote</button>
+      <button class="tab-btn" onclick="showTab('margin', this)">Product Margin</button>
+    </nav>
+
+    <!-- Hourly Rate -->
+    <section id="hourly" class="panel active">
+      <div class="card">
+        <h2 class="card-title">Annual target</h2>
+        <div class="field">
+          <div class="field-top"><label for="hNet">Target net income / year</label><div class="num-wrap"><span class="num-prefix">$</span><input id="hNet" type="number" value="75000" step="1000" oninput="sync('hNet','hNetR');calcHourly()" /></div></div>
+          <input id="hNetR" type="range" min="15000" max="250000" step="1000" value="75000" oninput="sync('hNetR','hNet');calcHourly()" />
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="hExp">Business expenses / year</label><div class="num-wrap"><span class="num-prefix">$</span><input id="hExp" type="number" value="6000" step="250" oninput="sync('hExp','hExpR');calcHourly()" /></div></div>
+          <input id="hExpR" type="range" min="0" max="40000" step="250" value="6000" oninput="sync('hExpR','hExp');calcHourly()" />
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="hTax">Tax reserve</label><div class="num-wrap"><input id="hTax" type="number" value="25" step="1" oninput="sync('hTax','hTaxR');calcHourly()" /><span class="num-suffix">%</span></div></div>
+          <input id="hTaxR" type="range" min="0" max="45" step="1" value="25" oninput="sync('hTaxR','hTax');calcHourly()" />
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="hWeeks">Billable weeks / year</label><div class="num-wrap"><input id="hWeeks" type="number" value="46" min="1" max="52" oninput="sync('hWeeks','hWeeksR');calcHourly()" /><span class="num-suffix">wks</span></div></div>
+          <input id="hWeeksR" type="range" min="20" max="52" step="1" value="46" oninput="sync('hWeeksR','hWeeks');calcHourly()" />
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="hHours">Billable hours / week</label><div class="num-wrap"><input id="hHours" type="number" value="25" min="1" max="60" oninput="sync('hHours','hHoursR');calcHourly()" /><span class="num-suffix">hrs</span></div></div>
+          <input id="hHoursR" type="range" min="5" max="45" step="1" value="25" oninput="sync('hHoursR','hHours');calcHourly()" />
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="verdict">
+          <div>
+            <div class="verdict-label">Minimum hourly rate</div>
+            <div class="verdict-big" id="outRate">$0/hr</div>
+          </div>
+          <span class="pill" id="outDay">$0/day</span>
+        </div>
+        <div class="kv-list">
+          <div class="kv"><span>Gross revenue needed / year</span><strong id="outGross">$0</strong></div>
+          <div class="kv"><span>Tax reserve / year</span><strong id="outTaxAmt">$0</strong></div>
+          <div class="kv"><span>Total billable hours / year</span><strong id="outBillHrs">0 hrs</strong></div>
+          <div class="kv"><span>Target monthly gross</span><strong id="outMonthGross">$0</strong></div>
+        </div>
+        <button class="copy-btn" onclick="copyText(sumHourly, this)">Copy summary</button>
+        <p class="footnote">Most solo freelancers only bill 55–70% of total working hours due to admin, calls, and sales.</p>
+      </div>
+    </section>
+
+    <!-- Project Quote -->
+    <section id="quote" class="panel">
+      <div class="card">
+        <h2 class="card-title">Scope estimate</h2>
+        <div class="field">
+          <div class="field-top"><label for="qRate">Your hourly rate</label><div class="num-wrap"><span class="num-prefix">$</span><input id="qRate" type="number" value="95" step="5" oninput="sync('qRate','qRateR');calcQuote()" /></div></div>
+          <input id="qRateR" type="range" min="15" max="300" step="5" value="95" oninput="sync('qRateR','qRate');calcQuote()" />
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="qHours">Estimated hours</label><div class="num-wrap"><input id="qHours" type="number" value="24" step="1" oninput="sync('qHours','qHoursR');calcQuote()" /><span class="num-suffix">hrs</span></div></div>
+          <input id="qHoursR" type="range" min="2" max="200" step="1" value="24" oninput="sync('qHoursR','qHours');calcQuote()" />
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="qBuffer">Scope-creep buffer</label><div class="num-wrap"><input id="qBuffer" type="number" value="20" step="5" oninput="sync('qBuffer','qBufferR');calcQuote()" /><span class="num-suffix">%</span></div></div>
+          <input id="qBufferR" type="range" min="0" max="50" step="5" value="20" oninput="sync('qBufferR','qBuffer');calcQuote()" />
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="qTax">Tax reserve</label><div class="num-wrap"><input id="qTax" type="number" value="25" step="1" oninput="sync('qTax','qTaxR');calcQuote()" /><span class="num-suffix">%</span></div></div>
+          <input id="qTaxR" type="range" min="0" max="45" step="1" value="25" oninput="sync('qTaxR','qTax');calcQuote()" />
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="verdict">
+          <div>
+            <div class="verdict-label">Recommended fixed quote</div>
+            <div class="verdict-big" id="outQTotal">$0</div>
+          </div>
+          <span class="pill" id="outQDeposit">50% deposit: $0</span>
+        </div>
+        <div class="kv-list">
+          <div class="kv"><span>Base fee (hours × rate)</span><strong id="outQBase">$0</strong></div>
+          <div class="kv"><span>Buffer added</span><strong id="outQBuf">$0</strong></div>
+          <div class="kv"><span>Set aside for taxes</span><strong id="outQTax">$0</strong></div>
+          <div class="kv"><span>Net take-home</span><strong id="outQNet">$0</strong></div>
+        </div>
+        <button class="copy-btn" onclick="copyText(sumQuote, this)">Copy quote summary</button>
+      </div>
+    </section>
+
+    <!-- Product Margin -->
+    <section id="margin" class="panel">
+      <div class="card">
+        <h2 class="card-title">Unit economics</h2>
+        <div class="field">
+          <div class="field-top"><label for="mCost">Cost per unit</label><div class="num-wrap"><span class="num-prefix">$</span><input id="mCost" type="number" value="18" step="1" oninput="sync('mCost','mCostR');calcMargin()" /></div></div>
+          <input id="mCostR" type="range" min="0" max="300" step="1" value="18" oninput="sync('mCostR','mCost');calcMargin()" />
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="mFee">Platform / payment fee</label><div class="num-wrap"><input id="mFee" type="number" value="10" step="0.5" oninput="sync('mFee','mFeeR');calcMargin()" /><span class="num-suffix">%</span></div></div>
+          <input id="mFeeR" type="range" min="0" max="40" step="0.5" value="10" oninput="sync('mFeeR','mFee');calcMargin()" />
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="mTarget">Target net margin</label><div class="num-wrap"><input id="mTarget" type="number" value="40" step="1" oninput="sync('mTarget','mTargetR');calcMargin()" /><span class="num-suffix">%</span></div></div>
+          <input id="mTargetR" type="range" min="0" max="80" step="1" value="40" oninput="sync('mTargetR','mTarget');calcMargin()" />
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="verdict">
+          <div>
+            <div class="verdict-label">Suggested selling price</div>
+            <div class="verdict-big" id="outMPrice">$0</div>
+          </div>
+          <span class="pill" id="outMMarkup">Markup 1.0×</span>
+        </div>
+        <div class="stacked">
+          <div class="seg-cost" id="segCost" style="width:50%"></div>
+          <div class="seg-fee" id="segFee" style="width:10%"></div>
+          <div class="seg-profit" id="segProfit" style="width:40%"></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:#a1a1aa"></i>Cost</span>
+          <span><i class="dot" style="background:#d97706"></i>Fees</span>
+          <span><i class="dot" style="background:#14532d"></i>Net profit</span>
+        </div>
+        <div class="kv-list">
+          <div class="kv"><span>Platform / payment fees</span><strong id="outMFee">$0</strong></div>
+          <div class="kv"><span>Net profit per sale</span><strong id="outMProfit">$0</strong></div>
+        </div>
+        <button class="copy-btn" onclick="copyText(sumMargin, this)">Copy summary</button>
+      </div>
+    </section>
+
+    <section class="resources">
+      <h2 class="resources-head">Ready-made spreadsheets &amp; tools</h2>
+      <div class="res-grid">
+        <a class="res-card" href="https://wallandavid.itch.io/freelancer-small-business-financial-kit-3-in-1-excel-sheets" target="_blank" rel="noopener">
+          <div class="res-top"><span>3 XLSX + PDF</span><span>$4.99</span></div>
+          <h3>Freelancer Financial Kit (3-in-1)</h3>
+          <p>Quote &amp; Invoice Tracker, Bakery Cost Calculator, and 12-Month Cashflow with 168 formulas.</p>
+        </a>
+        <a class="res-card" href="https://wallandavid.itch.io/adhd-daily-weekly-focus-planner-excel-google-sheets" target="_blank" rel="noopener">
+          <div class="res-top"><span>EXCEL / SHEETS</span><span>$3.99</span></div>
+          <h3>ADHD Daily &amp; Weekly Planner</h3>
+          <p>Rule of 3 priorities, Brain Dump parking lot, and auto-scored weekly habit tracker.</p>
+        </a>
+        <a class="res-card" href="https://apify.com/wallandavid/seo-aeo-auditor" target="_blank" rel="noopener">
+          <div class="res-top"><span>APIFY ACTOR</span><span>$0.01 / page</span></div>
+          <h3>SEO, GEO &amp; AEO Site Auditor</h3>
+          <p>Audit GPTBot, ClaudeBot &amp; PerplexityBot robots.txt rules, JSON-LD schema, and headings.</p>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <span>Freelance Rate Calculator</span>
+      <span>Estimates only — consult a qualified accountant for tax advice.</span>
+    </footer>
+  </main>
+
+  <script>
+    const fmt = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    const fmt2 = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const sync = (a, b) => { document.getElementById(b).value = document.getElementById(a).value; };
+    let sumHourly = '', sumQuote = '', sumMargin = '';
+
+    function showTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+    function copyText(txt, btn) {
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = btn.textContent; btn.textContent = 'Copied ✓';
+        setTimeout(() => btn.textContent = old, 1500);
+      });
+    }
+    function calcHourly() {
+      const net = +hNet.value || 0, exp = +hExp.value || 0;
+      const tax = Math.min(0.6, (+hTax.value || 0) / 100);
+      const billHrs = Math.max(1, (+hWeeks.value || 1) * (+hHours.value || 1));
+      const gross = (net + exp) / (1 - tax);
+      const taxAmt = gross * tax;
+      const rate = gross / billHrs;
+      outRate.textContent = fmt2(rate) + '/hr';
+      outDay.textContent = fmt(rate * 8) + '/day';
+      outGross.textContent = fmt(gross);
+      outTaxAmt.textContent = fmt(taxAmt);
+      outBillHrs.textContent = billHrs.toLocaleString('en-US') + ' hrs';
+      outMonthGross.textContent = fmt(gross / 12);
+      sumHourly = `Freelance Rate — Min. hourly: ${fmt2(rate)}/hr (${fmt(rate*8)}/day) | Gross/yr needed: ${fmt(gross)} | Tax reserve: ${fmt(taxAmt)} | Billable hrs/yr: ${billHrs}.`;
+    }
+    function calcQuote() {
+      const rate = +qRate.value || 0, hrs = +qHours.value || 0;
+      const buf = (+qBuffer.value || 0) / 100, tax = (+qTax.value || 0) / 100;
+      const base = rate * hrs, bufAmt = base * buf, total = base + bufAmt;
+      const taxAmt = total * tax, net = total - taxAmt;
+      outQTotal.textContent = fmt(total);
+      outQDeposit.textContent = `50% deposit: ${fmt(total * 0.5)}`;
+      outQBase.textContent = fmt(base);
+      outQBuf.textContent = fmt(bufAmt);
+      outQTax.textContent = fmt(taxAmt);
+      outQNet.textContent = fmt(net);
+      sumQuote = `Project Quote — Fixed fee: ${fmt(total)} (50% deposit: ${fmt(total*0.5)}) | Base: ${fmt(base)} + ${Math.round(buf*100)}% buffer | Est. net after tax: ${fmt(net)}.`;
+    }
+    function calcMargin() {
+      const cost = Math.max(0, +mCost.value || 0);
+      const fee = Math.max(0, (+mFee.value || 0) / 100);
+      const target = Math.max(0, (+mTarget.value || 0) / 100);
+      const div = 1 - fee - target;
+      const price = div > 0.01 ? cost / div : 0;
+      const feeVal = price * fee, profitVal = price - cost - feeVal;
+      outMPrice.textContent = div > 0.01 ? fmt2(price) : 'Invalid';
+      outMFee.textContent = fmt2(feeVal);
+      outMProfit.textContent = fmt2(profitVal);
+      outMMarkup.textContent = cost > 0 && price > 0 ? `Markup ${(price/cost).toFixed(2)}×` : 'Adjust inputs';
+      if (price > 0) {
+        segCost.style.width = ((cost/price)*100).toFixed(1) + '%';
+        segFee.style.width = ((feeVal/price)*100).toFixed(1) + '%';
+        segProfit.style.width = ((profitVal/price)*100).toFixed(1) + '%';
+      }
+      sumMargin = `Product Pricing — Cost: ${fmt2(cost)} | Fees: ${(fee*100).toFixed(1)}% | Margin: ${(target*100).toFixed(1)}% | Suggested price: ${fmt2(price)} (profit ${fmt2(profitVal)}/sale).`;
+    }
+    calcHourly(); calcQuote(); calcMargin();
+  </script>
+</body>
+</html>
