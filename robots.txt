@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wallandavid.github.io/freelance-rate-calculator/sitemap.xml
